@@ -10,9 +10,12 @@ int main() {
 
     server server("127.0.0.1", env.get<string>("PORT"));
 
-    server.set_route("/something", [](HTTP_REQ req) {
-        cout << "Executing custom route!" << endl;
-        });
+    server.set_route(
+        "/something",
+        [](HTTP_REQ req) {
+            cout << "Executing custom route!" << endl;
+        }
+    );
     server.start();
 
     return 0;
