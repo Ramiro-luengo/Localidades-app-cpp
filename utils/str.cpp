@@ -1,13 +1,21 @@
 #include <iostream>
 #include <vector>
 #include <string>
+#include <optional>
 
 using namespace std;
 
-string trim(string& str) {
-    const vector<char> trim_chars = { ' ', '"', '\n', '\r' };
+string trim(string& str, optional<vector<char>> trim_chars = nullopt) {
+    vector<char> chars_to_trim;
+    if (trim_chars == nullopt) {
+        chars_to_trim = { ' ', '"', '\n', '\r' };
+    }
+    else {
+        chars_to_trim = trim_chars.value();
+    }
+
     string orig_str = str;
-    for (auto&& char_to_remove : trim_chars) {
+    for (auto&& char_to_remove : chars_to_trim) {
         int start_pos = 0;
         int end_pos = orig_str.length() - 1;
         while (

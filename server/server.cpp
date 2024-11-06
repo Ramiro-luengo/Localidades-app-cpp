@@ -1,15 +1,35 @@
-#include <string>
-#include <iostream>
 #include <format>
+#include <sstream>
+#include <arpa/inet.h>
 #include <sys/socket.h>
 #include <netinet/in.h>
 #include <unistd.h>
 #include "server.hpp"
-#include "request.hpp"
+#include "../utils/utils.hpp"
+#include "../exceptions/exceptions.hpp"
 
 using namespace std;
 
+void server::set_route(string path, RouteFunction route) {
+    this->route_def[path] = route;
+}
 
+void server::execute_route_function(HTTP_REQ& req) {
+    /* Possible paths:
+        /something
+        /something/{<string>id}
+        /something/{<string>id}/something_else
+        /something/{<string>id}/something_else
+    */
+    string path = req.path;
+
+    vector<string> defined_routes = get_keys(this->route_def);
+
+    // Find Matching Route:
+
+    // RouteFunction route_fn = this->route_def[path];
+    // return route_fn(req);
+}
 
 void server::start() {
     int opt = 1;
@@ -64,22 +84,24 @@ void server::start() {
         char buffer[30000] = { 0 };
         read(new_socket, buffer, 30000);
 
-        cout << "Solicitud recibida:\n" << buffer << endl;
+        try {
+            HTTP_REQ parsed_req = HTTP_REQ(string(buffer));
 
-        HTTP_REQ_RES parsed_req = HTTP_REQ_RES(string(buffer));
+            this->execute_route_function(parsed_req);
 
-        if (parsed_req.method == "") {
-            string response = "HTTP/1.1 500 ERROR\r\nContent-Type: text/plain\r\n\r\nFailed to parse the request.";
-            send(new_socket, response.c_str(), response.length(), 0);
-        }
-        else {
             string response = "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\n\r\nHello, World!";
             send(new_socket, response.c_str(), response.length(), 0);
+            cout << "Response Sent" << endl;
+            close(new_socket);
         }
-
-        cout << "Respuesta enviada\n";
-        // Cerrar la conexión
-        close(new_socket);
+        catch (MissingHeadersException& ex) {
+            const char* error = ex.what();
+            perror(error);
+            string response = "HTTP/1.1 500 ERROR\r\nContent-Type: text/plain\r\n\r\nFailed with error: " + string(error);
+            send(new_socket, response.c_str(), response.length(), 0);
+            cout << "Response Sent" << endl;
+            continue;
+        }
     }
 
     // Cerrar el socket del servidor

@@ -1,6 +1,3 @@
-#ifndef DOTENV_HPP
-#define DOTENV_HPP
-
 #include <iostream>
 #include <fstream>
 #include <map>
@@ -21,5 +18,3 @@ public:
     template <typename T>
     void set(const string& key, T value);
 };
-
-#endif  // DOTENV_HPP

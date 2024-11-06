@@ -1,57 +1,88 @@
 #include <string>
 #include <sstream>
 #include <algorithm>
+#include <stdexcept>
+#include "../exceptions/exceptions.hpp"
 #include "../utils/utils.hpp"
 #include "request.hpp"
 
-void HTTP_REQ_RES::parse_and_set_method(vector<string>& split_method_version) {
-    string method_str = split_method_version[0];
-    if (find(VALID_HTTP_METHODS.begin(), VALID_HTTP_METHODS.end(), trim(method_str)) != VALID_HTTP_METHODS.end()) {
-        this->method = HTTP_METHOD(method);
+void _print_headers(map<string, string>& headers) {
+    for (const auto& elem : headers) {
+        cout << "Key: " << elem.first << endl;
+        cout << "Value: " << elem.second << endl;
+    }
+}
+
+void HTTP_REQ::parse_and_set_method(string method_str) {
+    string trimmed_method_str = trim(method_str);
+    if (find(VALID_HTTP_METHODS.begin(), VALID_HTTP_METHODS.end(), trimmed_method_str) != VALID_HTTP_METHODS.end()) {
+        this->method = HTTP_METHOD(trimmed_method_str);
     }
     else {
         perror("Error al parsear el metodo http");
-        return;
     }
-
-    cout << "Method: " << this->method << endl;
 }
 
-void HTTP_REQ_RES::parse_and_set_version(vector<string>& split_method_version) {
-    string version_str;
-    if (!split_method_version.empty())
-        version_str = split_method_version.back();
-    if (find(SUPPORTED_HTTP_VERSIONS.begin(), SUPPORTED_HTTP_VERSIONS.end(), trim(version_str)) != SUPPORTED_HTTP_VERSIONS.end()) {
-        this->http_version = version_str;
+void HTTP_REQ::parse_and_set_version(string version_str) {
+    string trimmed_version = trim(version_str);
+    if (find(SUPPORTED_HTTP_VERSIONS.begin(), SUPPORTED_HTTP_VERSIONS.end(), trimmed_version) != SUPPORTED_HTTP_VERSIONS.end()) {
+        this->http_version = trimmed_version;
     }
     else {
         perror("Error al parsear la version http");
-        return;
     }
-
-    cout << "HTTP Version: " << this->method << endl;
 }
 
-HTTP_REQ_RES::HTTP_REQ_RES(string buffer) {
+void HTTP_REQ::parse_and_set_path(string path_str) {
+    this->path = trim(path_str);
+}
+
+void HTTP_REQ::parse_and_set_header(string& header_str) {
+    vector<string> header_key_value = str_split(header_str, ':');
+
+    string key = trim(header_key_value[0]);
+    string value = trim(header_key_value[1]);
+    this->headers[key] = value;
+};
+
+HTTP_REQ::HTTP_REQ(string buffer) {
     stringstream stream(buffer);
     string _buff;
 
-    // GET / HTTP/1.1
-
-    // First line METHOD - VERSION
     getline(stream, _buff);
-    vector<string> split_method_version = str_split(_buff, '/');
+    vector<string> split_method_version = str_split(_buff, ' ');
 
-    // METHOD
-    this->parse_and_set_method(split_method_version);
+    this->parse_and_set_method(split_method_version[0]);
+    this->parse_and_set_path(split_method_version[1]);
+    this->parse_and_set_version(split_method_version[2]);
 
-    // HTTP version.
-    this->parse_and_set_version(split_method_version);
+    while (getline(stream, _buff)) {
+        if (trim(_buff).empty()) {
+            break;
+        }
+        this->parse_and_set_header(_buff);
+    }
 
-    // User-Agent: PostmanRuntime/7.42.0
-    // Accept: */*
-    // Postman-Token: a8e3910e-2345-47ae-8ab0-c584293fe16e
-    // Host: localhost:8080
-    // Accept-Encoding: gzip, deflate, br
-    // Connection: keep-alive
+    vector<HTTP_METHOD> methods_with_body = { "POST", "PUT", "PATCH" };
+    if (find(methods_with_body.begin(), methods_with_body.end(), this->method) != methods_with_body.end()) {
+        int body_size;
+        if (this->headers.contains("Content-Length")) {
+            body_size = stoi(this->headers["Content-Length"]);
+            string body_str;
+            while (getline(stream, _buff)) {
+                int current_buf_len = _buff.length();
+                body_str += trim(_buff, make_optional<vector<char>>({ ' ', '\n', '\r' }));
+            }
+
+            int real_size = body_str.length();
+            if (real_size > body_size) {
+                throw BodyOutOfBoundsException(body_size, real_size);
+            }
+            this->body = body_str;
+
+        }
+        else {
+            throw MissingHeadersException("Content-Length");
+        }
+    };
 };
