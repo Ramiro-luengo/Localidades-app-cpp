@@ -1,10 +1,9 @@
-#include <string>
 #include <sstream>
 #include <algorithm>
 #include <stdexcept>
-#include "../exceptions/exceptions.hpp"
-#include "../utils/utils.hpp"
 #include "request.hpp"
+#include "../utils/utils.hpp"
+#include "../exceptions/exceptions.hpp"
 
 void _print_headers(map<string, string>& headers) {
     for (const auto& elem : headers) {
@@ -20,6 +19,30 @@ void HTTP_REQ::parse_and_set_method(string method_str) {
     }
     else {
         perror("Error al parsear el metodo http");
+    }
+}
+
+void HTTP_REQ::parse_and_set_params(string route_definition, string real_route) {
+    map<string, string> params;
+    vector<string> split_route_def = str_split(route_definition, '/');
+    vector<string> split_real_route = str_split(real_route, '/');
+
+    for (size_t i = 0; i < split_route_def.size(); i++) {
+        string current_route_elem = split_route_def[i];
+        if (current_route_elem.front() == '{' && current_route_elem.back() == '}') {
+            string key = current_route_elem.substr(1, current_route_elem.size() - 2);;
+            if (!key.empty()) {
+                params[key] = split_real_route[i];
+            }
+            else {
+                // missing param ?
+                perror("Missing param, idk what's up.");
+            }
+        }
+    }
+
+    if (!params.empty()) {
+        this->params = params;
     }
 }
 

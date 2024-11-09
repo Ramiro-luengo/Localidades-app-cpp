@@ -4,33 +4,53 @@
 using namespace std;
 
 
-class MissingHeadersException : public exception {
+class MissingHeadersException : public std::exception {
 private:
-    const char* header_name;
-public:
-    MissingHeadersException(const char* header_name) {
-        this->header_name = header_name;
-    };
+    std::string header_name;
+    std::string message;
 
-    virtual const char* what() const throw() {
-        return (string("Missing header: ") + string(this->header_name)).c_str();
+public:
+    explicit MissingHeadersException(const char* header_name)
+        : header_name(header_name),
+        message(string("Missing header: ") + header_name) {
+    }
+
+    virtual const char* what() const noexcept override {
+        return message.c_str();  // Return the stored message
     }
 };
 
-
-class BodyOutOfBoundsException : public exception {
+class BodyOutOfBoundsException : public std::exception {
 private:
     int body_size;
     int real_size;
+    std::string message;
+
 public:
-    BodyOutOfBoundsException(int body_size, int real_size) {
-        this->body_size = body_size;
-        this->real_size = real_size;
-    };
+    BodyOutOfBoundsException(int body_size, int real_size)
+        : body_size(body_size), real_size(real_size) {
+        // Initialize the message with formatted string
+        message = string("Body in request is bigger than in headers. Body size: ") +
+            std::to_string(body_size) + string(", Header Body Size: ") + std::to_string(real_size);
+    }
 
-    virtual const char* what() const throw() {
-        string base_str = "Body in request is bigger than in headers. Body size: ";
+    virtual const char* what() const noexcept override {
+        return message.c_str();  // Return the stored message
+    }
+};
 
-        return (base_str + to_string(this->body_size) + "Header Body Size: " + to_string(this->real_size)).c_str();
+class FailedToMatchRoute : public std::exception {
+private:
+    std::string route_name;
+    std::string message;
+
+public:
+    explicit FailedToMatchRoute(const std::string& route_name)
+        : route_name(route_name),
+        message("Failed to match route: " + route_name) {
+    }  // Initialize the message
+
+    virtual const char* what() const noexcept override {
+        return message.c_str();
     }
 };

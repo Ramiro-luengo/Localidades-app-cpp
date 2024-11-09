@@ -59,3 +59,25 @@ vector<string> str_split(string& str, char by) {
 
     return results;
 }
+
+vector<string> find_substring(string& str, const char delimiters[3]) {
+    const char start_delimiter = delimiters[0];
+    const char end_delimiter = delimiters[1];
+
+    string buff;
+    vector<string> results;
+    for (size_t i = 0; i < str.length(); i++) {
+        if (str[i] == start_delimiter) {
+            buff = str[i];
+        }
+        else if (str[i] == end_delimiter) {
+            results.push_back(buff);
+            buff = "";
+        }
+        if (!buff.empty()) {
+            buff += str[i];
+        }
+    }
+
+    return results;
+}
