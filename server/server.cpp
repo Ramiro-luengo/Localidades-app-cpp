@@ -10,48 +10,12 @@
 
 using namespace std;
 
-void server::set_route(string path, RouteFunction route) {
-    this->route_def[path] = route;
+void server::execute_route_function(HTTP_REQ& req) {
+    this->router.execute_route(req);
 }
 
-void server::execute_route_function(HTTP_REQ& req) {
-    string req_route = req.path;
-    vector<string> split_req_route = str_split(req_route, '/');
-    vector<string> defined_routes = get_keys(this->route_def);
-    string matched_route_def;
-    for (auto& route : defined_routes) {
-        std::vector<std::string> split_route = str_split(route, '/');
-
-        if (split_route.size() != split_req_route.size()) {
-            continue;
-        }
-
-        bool full_match = true;
-        for (size_t i = 0; i < split_route.size(); i++) {
-            if (split_route[i].front() == '{' && split_route[i].back() == '}') {
-                continue;
-            }
-            else if (split_route[i] != split_req_route[i]) {
-                full_match = false;
-                break;
-            }
-        }
-
-        if (full_match) {
-            matched_route_def = route;
-            break;
-        }
-    }
-
-    if (matched_route_def.empty()) {
-        throw FailedToMatchRoute(req.path);
-    }
-
-    // After route has been matched, we 
-    // can construct the actual route params.
-    req.parse_and_set_params(matched_route_def, req_route);
-    RouteFunction route_fn = this->route_def[matched_route_def];
-    return route_fn(req);
+void server::set_router(Router& router) {
+    this->router = router;
 }
 
 void server::start() {

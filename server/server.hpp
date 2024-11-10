@@ -3,7 +3,7 @@
 #include <vector>
 #include <optional>
 #include <functional>
-#include "request.hpp"
+#include "router.hpp"
 
 using namespace std;
 
@@ -14,17 +14,15 @@ struct server {
 public:
     string url;
     string port;
+    Router router;
     vector<string> middlewares;
-    map<string, RouteFunction> route_def;
 
     server(string url, string port, optional<vector<string>> middlewares = nullopt)
         : url(url), port(port), middlewares(middlewares.value_or(vector<string>())) {
     }
 
-    /* Set any middlewares for the server */
-    /* Can be for Auth, or anything related. */
     void set_middlewares(vector<string> middlewares);
-    void set_route(string path, RouteFunction route);
+    void set_router(Router& router);
     void execute_route_function(HTTP_REQ& req);
 
     /* Start server listen in "{this->url}.{this->port}" */

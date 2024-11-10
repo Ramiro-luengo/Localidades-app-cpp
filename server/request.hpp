@@ -22,11 +22,11 @@ public:
     map<string, string> query_params;       // HTTP query params: /something?some_param=1&...
     optional<string> body;                  // <optional> HTTP Req Body
 
+    HTTP_REQ(string buffer);
     void parse_and_set_method(string method_str);
     void parse_and_set_version(string version_str);
     void parse_and_set_path(string path_str);
     void parse_and_set_header(string& headers_str);
     void parse_and_set_params(string route_definition, string real_route);
     void parse_and_set_query_params(); // TODO: Remaining.
-    HTTP_REQ(string buffer);
 };
