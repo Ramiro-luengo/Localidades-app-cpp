@@ -26,8 +26,6 @@ void Router::execute_route(HTTP_REQ& req) {
         }
 
         if (full_match) {
-            // TODO: CHECK IF ROUTE METHOD MATCHES.
-
             if (this->route_def[route].contains(req.method)) {
                 matched_route_def = route;
                 break;
@@ -42,8 +40,6 @@ void Router::execute_route(HTTP_REQ& req) {
         throw FailedToMatchRouteException(req.path);
     }
 
-    // After route has been matched, we 
-    // can construct the actual route params.
     req.parse_and_set_params(matched_route_def, req_route);
     RouteFunction route_fn = this->route_def[matched_route_def][req.method];
     return route_fn(req);
