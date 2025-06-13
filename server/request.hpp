@@ -17,6 +17,7 @@ public:
     HTTP_METHOD method;                     // HTTP method: GET, POST, ...
     string http_version;                    // HTTP version: HTTP/1.1
     string path;                            // HTTP path: /some/random/path
+    string dirty_path;                      // HTTP path: /some/random/path?with_query_params
     map<string, string> params;             // HTTP params: /something/1
     map<string, string> headers;            // HTTP headers: Content-type: text/plain
     map<string, string> query_params;       // HTTP query params: /something?some_param=1&...
@@ -25,8 +26,8 @@ public:
     HTTP_REQ(string buffer);
     void parse_and_set_method(string method_str);
     void parse_and_set_version(string version_str);
-    void parse_and_set_path(string path_str);
+    void parse_and_set_path(string& path_str);
     void parse_and_set_header(string& headers_str);
     void parse_and_set_params(string route_definition, string real_route);
-    void parse_and_set_query_params(); // TODO: Remaining.
+    void parse_and_set_query_params();
 };

@@ -13,6 +13,6 @@ private:
 
 public:
     void set_status_code(int status_code);
-    void set_content(int status_code);
+    void set_content(int content);
     void set_header(string key, string value);
 };

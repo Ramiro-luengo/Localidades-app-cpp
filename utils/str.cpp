@@ -1,9 +1,15 @@
 #include <iostream>
+#include <sstream>
 #include <vector>
 #include <string>
 #include <optional>
+#include <span>
 
 using namespace std;
+
+bool contains(string& str, char chr) {
+    return str.find(chr) < str.length();
+};
 
 string trim(string& str, optional<vector<char>> trim_chars = nullopt) {
     vector<char> chars_to_trim;
@@ -33,7 +39,6 @@ string trim(string& str, optional<vector<char>> trim_chars = nullopt) {
 
     return orig_str;
 }
-
 
 vector<string> str_split(string& str, char by) {
     vector<string> results;
@@ -81,3 +86,16 @@ vector<string> find_substring(string& str, const char delimiters[3]) {
 
     return results;
 }
+
+string join(vector<string>& container, optional<char> join_by) {
+    stringstream final_str;
+    for (auto&& item : container) {
+        if (join_by == nullopt) {
+            final_str << item;
+        }
+        else {
+            final_str << join_by.value() << item;
+        }
+    };
+    return final_str.str();
+};

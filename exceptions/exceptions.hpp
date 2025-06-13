@@ -70,3 +70,20 @@ public:
         return message.c_str();
     }
 };
+
+class WrongQueryParamException : public std::exception {
+private:
+    std::string message;
+    std::string query_param;
+
+
+public:
+    explicit WrongQueryParamException(const std::string& query_param)
+        : query_param(query_param),
+        message("Query param parsing failed for " + query_param) {
+    }
+
+    virtual const char* what() const noexcept override {
+        return message.c_str();
+    }
+};

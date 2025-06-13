@@ -5,7 +5,9 @@
 #include "../utils/utils.hpp"
 #include "../exceptions/exceptions.hpp"
 
-void _print_headers(map<string, string>& headers) {
+using namespace std;
+
+void _print_dict(map<string, string>& headers) {
     for (const auto& elem : headers) {
         cout << "Key: " << elem.first << endl;
         cout << "Value: " << elem.second << endl;
@@ -56,8 +58,10 @@ void HTTP_REQ::parse_and_set_version(string version_str) {
     }
 }
 
-void HTTP_REQ::parse_and_set_path(string path_str) {
-    this->path = trim(path_str);
+void HTTP_REQ::parse_and_set_path(string& path_str) {
+    string p = trim(path_str);
+    this->path = str_split(p, '?')[0];
+    this->dirty_path = p;
 }
 
 void HTTP_REQ::parse_and_set_header(string& header_str) {
@@ -68,16 +72,39 @@ void HTTP_REQ::parse_and_set_header(string& header_str) {
     this->headers[key] = value;
 };
 
+void HTTP_REQ::parse_and_set_query_params() {
+    if (!contains(this->dirty_path, '?')) {
+        return;
+    };
+
+    const vector<string> split_data = str_split(this->dirty_path, '?');
+    vector<string> params = slice(split_data, 1, split_data.size() - 1);
+    string joined_params = join(params);
+
+    vector<string> q_params = str_split(joined_params, '&');
+    for (string item : q_params) {
+        vector<string> item_value = str_split(item, '=');
+        if (item_value.size() == 2) {
+            string key = trim(item_value[0]);
+            string value = trim(item_value[1]);
+            this->query_params[key] = value;
+        }
+        else {
+            throw WrongQueryParamException(item);
+        }
+    }
+};
+
 HTTP_REQ::HTTP_REQ(string buffer) {
     stringstream stream(buffer);
     string _buff;
 
     getline(stream, _buff);
     vector<string> split_method_version = str_split(_buff, ' ');
-
     this->parse_and_set_method(split_method_version[0]);
     this->parse_and_set_path(split_method_version[1]);
     this->parse_and_set_version(split_method_version[2]);
+    this->parse_and_set_query_params();
 
     while (getline(stream, _buff)) {
         if (trim(_buff).empty()) {
@@ -102,7 +129,6 @@ HTTP_REQ::HTTP_REQ(string buffer) {
                 throw BodyOutOfBoundsException(body_size, real_size);
             }
             this->body = body_str;
-
         }
         else {
             throw MissingHeadersException("Content-Length");
