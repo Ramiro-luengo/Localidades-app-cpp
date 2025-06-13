@@ -2,14 +2,13 @@
 #include "../utils/utils.hpp"
 #include "../exceptions/exceptions.hpp"
 
-void Router::execute_route(HTTP_REQ& req) {
+void Router::execute_route(HTTP_REQ& req, HTTP_RESPONSE& resp) {
     string req_route = req.path;
     vector<string> split_req_route = str_split(req_route, '/');
     vector<string> defined_routes = get_keys(this->route_def);
     string matched_route_def;
     for (auto& route : defined_routes) {
         std::vector<std::string> split_route = str_split(route, '/');
-
         if (split_route.size() != split_req_route.size()) {
             continue;
         }
@@ -42,7 +41,7 @@ void Router::execute_route(HTTP_REQ& req) {
 
     req.parse_and_set_params(matched_route_def, req_route);
     RouteFunction route_fn = this->route_def[matched_route_def][req.method];
-    return route_fn(req);
+    return route_fn(req, resp);
 };
 
 void Router::_method(HTTP_METHOD method, string route, RouteFunction route_fn) {

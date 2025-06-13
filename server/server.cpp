@@ -10,8 +10,8 @@
 
 using namespace std;
 
-void server::execute_route_function(HTTP_REQ& req) {
-    this->router.execute_route(req);
+void server::execute_route_function(HTTP_REQ& req, HTTP_RESPONSE& res) {
+    this->router.execute_route(req, res);
 }
 
 void server::set_router(Router& router) {
@@ -73,9 +73,9 @@ void server::start() {
 
         try {
             HTTP_REQ parsed_req = HTTP_REQ(string(buffer));
+            HTTP_RESPONSE res = HTTP_RESPONSE();
 
-            this->execute_route_function(parsed_req);
-
+            this->execute_route_function(parsed_req, res);
             string response = "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\n\r\nHello, World!";
             send(new_socket, response.c_str(), response.length(), 0);
             cout << "Response Sent" << endl;

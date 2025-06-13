@@ -12,3 +12,7 @@ void HTTP_RESPONSE::set_content(int content) {
 void HTTP_RESPONSE::set_header(string key, string value) {
     this->headers[key] = value;
 };
+
+HTTP_RESPONSE::HTTP_RESPONSE() {
+
+}

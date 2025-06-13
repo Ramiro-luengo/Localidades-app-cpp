@@ -7,8 +7,6 @@
 
 using namespace std;
 
-using RouteFunction = std::function<void(HTTP_REQ)>;
-
 
 struct server {
 public:
@@ -23,7 +21,7 @@ public:
 
     void set_middlewares(vector<string> middlewares);
     void set_router(Router& router);
-    void execute_route_function(HTTP_REQ& req);
+    void execute_route_function(HTTP_REQ& req, HTTP_RESPONSE& resp);
 
     /* Start server listen in "{this->url}.{this->port}" */
     void start();
