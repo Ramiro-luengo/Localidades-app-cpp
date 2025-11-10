@@ -3,6 +3,7 @@
 #include <functional>
 #include <string>
 #include <exception>
+#include "../server/router.hpp"
 #include "./test_utils.hpp"
 #include "../utils/utils.hpp"
 
@@ -23,9 +24,18 @@ REGISTER_TEST(test_join) {
     CHECK_MSG(result == "123456", "Esperado 123456 pero obtuve " + result);
 }
 
-// REGISTER_TEST(test_fail_example) {
-//     CHECK_MSG(2 + 2 == 5, "2 + 2 no es 5");
-// }
+REGISTER_TEST(test_router) {
+    Router router = Router("/api");
+    router.get(
+        "/test",
+        [](HTTP_REQ& req, HTTP_RESPONSE& res) {}
+    );
+
+    for (const auto& [route, methods] : router.route_def) {
+        CHECK_MSG(methods.find("GET") != methods.end(), "GET /api/test no registrado");
+        CHECK_MSG(route == "/api/test", "Ruta esperada '/api/test' pero obtuve " + route);
+    }
+}
 
 int main() {
     vector<string> errors;

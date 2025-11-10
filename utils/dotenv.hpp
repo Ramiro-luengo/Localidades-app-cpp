@@ -13,7 +13,7 @@ public:
     void load_dotenv();
 
     template <typename T>
-    T get(const string& key);
+    T get(const string& key, const T& default_value = T());
 
     template <typename T>
     void set(const string& key, T value);

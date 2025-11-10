@@ -45,7 +45,9 @@ void Router::execute_route(HTTP_REQ& req, HTTP_RESPONSE& resp) {
 };
 
 void Router::_method(HTTP_METHOD method, string route, RouteFunction route_fn) {
-    this->route_def[route].insert_or_assign(method, route_fn);
+    string final_route = route;
+    final_route = this->prefix + route;
+    this->route_def[final_route].insert_or_assign(method, route_fn);
 };
 
 void Router::get(string route, RouteFunction route_fn) {
@@ -62,4 +64,25 @@ void Router::put(string route, RouteFunction route_fn) {
 
 void Router::patch(string route, RouteFunction route_fn) {
     this->_method(HTTP_METHOD("PATCH"), route, route_fn);
+};
+
+void Router::register_from_router(Router& router) {
+    for (const auto& [route, methods_map] : router.route_def) {
+        for (const auto& [method, route_fn] : methods_map) {
+            this->_method(method, route, route_fn);
+        }
+    }
+};
+
+Router::Router(optional<string> prefix) {
+    if (!prefix.has_value()) {
+        this->prefix = "";
+    }
+    else {
+        string& pre = prefix.value();
+        if (pre.back() == '/') {
+            pre.pop_back();
+        }
+        this->prefix = pre;
+    }
 };
