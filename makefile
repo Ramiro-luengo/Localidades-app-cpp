@@ -6,7 +6,7 @@ CXXFLAGS = -g -std=c++20 -lstdc++
 SRC_DIR = .
 TESTS_DIR = tests
 BUILD_DIR = build
-TARGET = programa.exe
+TARGET = program.exe
 TEST_TARGET = test.exe
 
 # Main del programa (se excluye en tests)
